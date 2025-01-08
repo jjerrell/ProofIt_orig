@@ -35,7 +35,11 @@ fun ProofNavHost(
             val sequenceId =
                 backStackEntry.arguments?.getString("sequenceId")?.let { Uuid.parseHex(it) }
                     ?: Uuid.random()
-            ProofSequencePage(sequenceId = sequenceId, viewModel = koinViewModel())
+            ProofSequencePage(
+                sequenceId = sequenceId,
+                viewModel = koinViewModel(),
+                onNavigateUp = { navController.navigateUp() }
+            )
         }
         composable(route = ProofScreen.CreateSequence.route) {
             EditProofSequencePage(
