@@ -1,8 +1,12 @@
 package app.jjerrell.proofed
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -20,7 +24,16 @@ fun App(navController: NavHostController = rememberNavController()) {
     // Get the name of the current screen
     val currentScreen = ProofScreen.fromRoute(backStackEntry?.destination?.route)
 
-    KoinContext { MaterialTheme { ProofNavHost(navController = navController) } }
+    KoinContext {
+        MaterialTheme {
+            Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                ProofNavHost(
+                    modifier = Modifier.padding(innerPadding),
+                    navController = navController
+                )
+            }
+        }
+    }
 }
 
 data class AppBarState(val title: String? = null, val actionItems: List<ActionItem> = emptyList()) {
