@@ -39,6 +39,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test.common)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.koin.test)
         }
     }
 }
@@ -52,4 +53,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     defaultConfig { minSdk = libs.versions.android.minSdk.get().toInt() }
+}
+
+tasks.withType(Test::class).configureEach {
+    useJUnitPlatform()
 }

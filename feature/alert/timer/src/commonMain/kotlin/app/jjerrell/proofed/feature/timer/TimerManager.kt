@@ -1,7 +1,6 @@
 package app.jjerrell.proofed.feature.timer
 
-import app.jjerrell.proofed.feature.timer.service.TimerAlarmService
-import app.jjerrell.proofed.feature.timer.service.TimerService
+import app.jjerrell.proofed.feature.timer.service.ITimerService
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
@@ -24,9 +23,22 @@ internal constructor(
     duration: Duration,
     isAlarm: Boolean,
     description: String?,
-    private val timerService: TimerService,
-    private val alarmService: TimerAlarmService,
+    private val timerService: ITimerService,
+    private val alarmService: ITimerService,
 ) : KoinComponent {
+    internal constructor(
+        data: TimerData,
+        timerService: ITimerService,
+        alarmService: ITimerService,
+    ) : this(
+        id = data.id,
+        duration = data.duration,
+        isAlarm = data.isAlarm,
+        description = data.description,
+        timerService = timerService,
+        alarmService = alarmService,
+    )
+
     private val dataStateFlow =
         MutableStateFlow(
             TimerData(id = id, description = description, duration = duration, isAlarm = isAlarm)
@@ -44,7 +56,7 @@ internal constructor(
     private var timerJob: Job? = null
 
     fun start() {
-        if (timerJob?.isActive == true) return
+        if (timerJob?.isActive == true) throw IllegalStateException("Timer is already running")
 
         dataStateFlow.update {
             it.copy(state = TimerState.Running).also { updatedTimer ->
