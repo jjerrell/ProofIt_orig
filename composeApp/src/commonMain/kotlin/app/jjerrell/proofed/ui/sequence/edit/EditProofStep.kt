@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.DropdownMenu
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.TextField
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,14 +94,13 @@ fun EditProofStep(
                     ) {
                         Frequency.entries.forEach {
                             DropdownMenuItem(
+                                text = { Text(text = it.titleResource) },
                                 onClick = {
                                     viewModel.validateAndSetFrequency(it).also {
                                         isFrequencyExpanded.value = false
                                     }
                                 }
-                            ) {
-                                Text(text = it.titleResource)
-                            }
+                            )
                         }
                     }
                 }

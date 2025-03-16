@@ -4,6 +4,16 @@ import app.jjerrell.proofed.feature.timer.TimerData
 import app.jjerrell.proofed.feature.timer.TimerManager
 import app.jjerrell.proofed.feature.timer.TimerState
 import app.jjerrell.proofed.feature.timer.service.ITimerService
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Ignore
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -21,16 +31,6 @@ import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 import org.koin.test.KoinTest
 import org.koin.test.get
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Ignore
-import kotlin.test.Test
-import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
-import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TimerManagerTest : KoinTest {
@@ -51,9 +51,7 @@ class TimerManagerTest : KoinTest {
                 )
             }
         }
-        startKoin {
-            modules(testModules)
-        }
+        startKoin { modules(testModules) }
     }
 
     @AfterTest
@@ -70,7 +68,7 @@ class TimerManagerTest : KoinTest {
     }
 
     @Test
-//    @Ignore // TODO: Run manually
+    //    @Ignore // TODO: Run manually
     fun `timerStateFlow emits correct states`() = runTest {
         val timerId = Uuid.parse("fcc69471-c2e7-46fd-8e71-6df384cd6f34")
         val timerManager = get<TimerManager> { parametersOf(timerId, 10.seconds) }
@@ -114,7 +112,14 @@ class TimerManagerTest : KoinTest {
         advanceTimer(timerManager, pause = true)
         advanceTimer(timerManager)
 
-        val expected = listOf(TimerState.Idle, TimerState.Running, TimerState.Paused, TimerState.Running, TimerState.Idle)
+        val expected =
+            listOf(
+                TimerState.Idle,
+                TimerState.Running,
+                TimerState.Paused,
+                TimerState.Running,
+                TimerState.Idle
+            )
         assertContentEquals(expected, emittedValues, "Expected: $expected\nActual: $emittedValues")
 
         collectJob.cancel()
@@ -125,21 +130,16 @@ class TimerManagerTest : KoinTest {
         val timerId = Uuid.parse("7a16bd4c-71b5-40b1-a83b-e143bbd70db4")
         val timerManager = get<TimerManager> { parametersOf(timerId, 10.seconds) }
         timerManager.start()
-        assertFailsWith<IllegalStateException> {
-            timerManager.start()
-        }
+        assertFailsWith<IllegalStateException> { timerManager.start() }
     }
 
-    private suspend fun TestScope.advanceTimer(
-        timerManager: TimerManager,
-        pause: Boolean = false
-    ) {
+    private suspend fun TestScope.advanceTimer(timerManager: TimerManager, pause: Boolean = false) {
         timerManager.start()
         delay(2000)
         advanceUntilIdle()
         if (pause) {
             timerManager.pause()
-        } else{
+        } else {
             timerManager.stop()
         }
         advanceUntilIdle()
@@ -147,13 +147,19 @@ class TimerManagerTest : KoinTest {
         advanceUntilIdle()
     }
 
-    private fun TestScope.collectTimerStateFlow(timerManager: TimerManager, emittedValues: MutableList<TimerState>): Job {
+    private fun TestScope.collectTimerStateFlow(
+        timerManager: TimerManager,
+        emittedValues: MutableList<TimerState>
+    ): Job {
         return launch(UnconfinedTestDispatcher()) {
             timerManager.timerStateFlow.toList(emittedValues)
         }
     }
 
-    private fun TestScope.collectRemainingTimeFlow(timerManager: TimerManager, emittedValues: MutableList<Duration>): Job {
+    private fun TestScope.collectRemainingTimeFlow(
+        timerManager: TimerManager,
+        emittedValues: MutableList<Duration>
+    ): Job {
         return launch(UnconfinedTestDispatcher()) {
             timerManager.remainingTimeFlow.toList(emittedValues)
         }

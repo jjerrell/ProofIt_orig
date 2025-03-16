@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.jjerrell.proofed.AppBarState
 import app.jjerrell.proofed.ui.sequence.ProofSequencePage
 import app.jjerrell.proofed.ui.sequence.edit.EditProofSequencePage
 import app.jjerrell.proofed.ui.sequence.menu.ProofSequenceMenuPage
@@ -19,12 +20,14 @@ import org.koin.core.annotation.KoinExperimentalAPI
 fun ProofNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startPage: ProofScreen = ProofScreen.Start
+    startPage: Destination = ProofScreen.Start,
+    setAppBarState: (AppBarState?) -> Unit = {}
 ) {
     NavHost(navController = navController, startDestination = startPage.name, modifier = modifier) {
         composable(route = ProofScreen.Start.route) {
             ProofSequenceMenuPage(
                 viewModel = koinViewModel(),
+                setAppBarState = setAppBarState,
                 onCreateNewSequence = { navController.navigate(ProofScreen.CreateSequence.name) },
                 onSequenceClick = {
                     navController.navigate(ProofScreen.Sequence.name + "/${it.id.toHexString()}")
@@ -38,13 +41,14 @@ fun ProofNavHost(
             ProofSequencePage(
                 sequenceId = sequenceId,
                 viewModel = koinViewModel(),
-                onNavigateUp = { navController.navigateUp() }
+                setAppBarState = setAppBarState
             )
         }
         composable(route = ProofScreen.CreateSequence.route) {
             EditProofSequencePage(
                 viewModel = koinNavViewModel(),
-                onNavigateUp = { navController.navigateUp() }
+                onNavigateUp = { navController.navigateUp() },
+                setAppBarState = setAppBarState
             )
         }
     }

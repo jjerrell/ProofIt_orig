@@ -55,6 +55,4 @@ android {
     defaultConfig { minSdk = libs.versions.android.minSdk.get().toInt() }
 }
 
-tasks.withType(Test::class).configureEach {
-    useJUnitPlatform()
-}
+tasks.withType(Test::class).configureEach { useJUnitPlatform() }
