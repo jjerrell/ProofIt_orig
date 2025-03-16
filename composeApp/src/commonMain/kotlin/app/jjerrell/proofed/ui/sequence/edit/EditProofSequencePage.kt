@@ -1,5 +1,6 @@
 package app.jjerrell.proofed.ui.sequence.edit
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,9 +13,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.jjerrell.proofed.AppBarState
@@ -46,17 +50,6 @@ fun EditProofSequencePage(
                             )
                         }
                     )
-                },
-                fab = {
-                    AnimatedVisibility(
-                        visible = viewModel.action == EditProofSequencePageViewModel.Action.None
-                    ) {
-                        FloatingActionButton(
-                            modifier = Modifier,
-                            onClick = { viewModel.addNewStepAction() },
-                            content = { Icon(Icons.Default.Add, "") },
-                        )
-                    }
                 }
             )
         )
@@ -69,7 +62,7 @@ fun EditProofSequencePage(
     Column(modifier = modifier) {
         when (val currentState = viewModel.state) {
             is EditProofSequencePageViewModel.State.Loading -> {
-                Text(text = "Loading...")
+                CircularProgressIndicator()
             }
             is EditProofSequencePageViewModel.State.Success -> {
                 TextField(
@@ -87,25 +80,29 @@ fun EditProofSequencePage(
                     modifier = Modifier.fillMaxWidth()
                 )
                 currentState.sequence.steps.forEach { currentStep ->
-                    MenuItem(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { viewModel.editStepAction(currentStep) },
-                        icon = {},
-                        content = { Text(currentStep.name) }
-                    )
                     val parameter =
                         when (val currentAction = viewModel.action) {
                             is EditProofSequencePageViewModel.Action.EditStep -> currentAction.step
                             else -> null
                         }
                     val key = viewModel.action.hashCode() + (parameter?.hashCode() ?: 0)
-                    AnimatedVisibility(visible = parameter?.id == currentStep.id) {
-                        EditProofStep(
-                            viewModel =
+
+                    AnimatedContent(parameter?.id == currentStep.id) { isEditingStep ->
+                        if (isEditingStep) {
+                            EditProofStep(
+                                viewModel =
                                 koinViewModel(key = key.toString()) { parametersOf(parameter) },
-                            onCancel = { viewModel.cancelAction() },
-                            onComplete = { viewModel.addStep(it) }
-                        )
+                                onCancel = { viewModel.cancelAction() },
+                                onComplete = { viewModel.addStep(it) }
+                            )
+                        } else {
+                            MenuItem(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { viewModel.editStepAction(currentStep) },
+                                icon = {},
+                                content = { Text(currentStep.name) }
+                            )
+                        }
                     }
                 }
             }
@@ -113,15 +110,23 @@ fun EditProofSequencePage(
                 Text(text = "Error")
             }
         }
-        AnimatedVisibility(
-            visible = viewModel.action == EditProofSequencePageViewModel.Action.AddStep
-        ) {
-            val key = viewModel.action.hashCode()
-            EditProofStep(
-                viewModel = koinViewModel(key = key.toString()) { parametersOf(null) },
-                onCancel = { viewModel.cancelAction() },
-                onComplete = { viewModel.addStep(it) }
-            )
+        AnimatedContent(targetState = viewModel.action) {
+            if (it == EditProofSequencePageViewModel.Action.AddStep) {
+                val key = viewModel.action.hashCode()
+                EditProofStep(
+                    viewModel = koinViewModel(key = key.toString()) { parametersOf(null) },
+                    onCancel = { viewModel.cancelAction() },
+                    onComplete = { viewModel.addStep(it) }
+                )
+            } else {
+                TextButton(
+                    onClick = {
+                        viewModel.addNewStepAction()
+                    }
+                ) {
+                    Text(text = "Add Step")
+                }
+            }
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -47,7 +48,9 @@ fun App(navController: NavHostController = rememberNavController()) {
                 floatingActionButton = { scaffoldState.fab?.invoke() }
             ) { innerPadding ->
                 ProofNavHost(
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .padding(horizontal = 16.dp),
                     navController = navController,
                     setAppBarState = { scaffoldState = it ?: AppBarState.Default }
                 )

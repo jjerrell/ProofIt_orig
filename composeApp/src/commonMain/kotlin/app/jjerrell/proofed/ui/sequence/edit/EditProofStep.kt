@@ -14,13 +14,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import app.jjerrell.proofed.model.titleResource
@@ -45,12 +48,24 @@ fun EditProofStep(
     onComplete: (ProofStep?) -> Unit
 ) {
     LaunchedEffect(Unit) { viewModel.initializeState() }
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier,
+    ) {
         when (val state = viewModel.state) {
             is EditProofStepViewModel.State.Loading -> {
-                Text(text = stringResource(Res.string.loading))
+                CircularProgressIndicator()
             }
             is EditProofStepViewModel.State.Success -> {
+                DurationPicker(
+                    duration = (viewModel.stepDuration.toLongOrNull() ?: 0).seconds,
+                    onCancel = { onCancel() },
+                    onComplete = { hours, minutes ->
+                        // TODO: validate
+                        viewModel.validateAndSetDuration(
+                            (hours * 60 * 60 + minutes * 60).toString()
+                        )
+                    }
+                )
                 TextField(
                     value = viewModel.stepName,
                     onValueChange = { viewModel.validateAndSetName(it) },
@@ -69,16 +84,6 @@ fun EditProofStep(
                     keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                )
-                DurationPicker(
-                    duration = (viewModel.stepDuration.toLongOrNull() ?: 0).seconds,
-                    onCancel = { onCancel() },
-                    onComplete = { hours, minutes ->
-                        // TODO: validate
-                        viewModel.validateAndSetDuration(
-                            (hours * 60 * 60 + minutes * 60).toString()
-                        )
-                    }
                 )
                 val isFrequencyExpanded = remember { mutableStateOf(false) }
                 Box {
@@ -140,14 +145,16 @@ private fun DurationPicker(
             initialHour = timeComponents.first,
             initialMinute = timeComponents.second
         )
-    TimePicker(state = timePickerState, modifier = modifier)
-    Row {
-        TextButton(onClick = { onCancel() }) { Text(text = stringResource(Res.string.cancel)) }
-        TextButton(
-            enabled = true, // TODO: validation
-            onClick = { onComplete(timePickerState.hour, timePickerState.minute) }
-        ) {
-            Text(text = stringResource(Res.string.save))
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        TimePicker(state = timePickerState, modifier = Modifier)
+        Row(Modifier.fillMaxWidth()) {
+            TextButton(onClick = { onCancel() }) { Text(text = stringResource(Res.string.cancel)) }
+            TextButton(
+                enabled = true, // TODO: validation
+                onClick = { onComplete(timePickerState.hour, timePickerState.minute) }
+            ) {
+                Text(text = stringResource(Res.string.save))
+            }
         }
     }
 }
