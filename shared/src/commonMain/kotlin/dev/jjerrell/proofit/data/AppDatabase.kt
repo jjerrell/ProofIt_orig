@@ -1,4 +1,4 @@
-package dev.jjerrell.proofit.db
+package dev.jjerrell.proofit.data
 
 import androidx.room.ConstructedBy
 import androidx.room.Database

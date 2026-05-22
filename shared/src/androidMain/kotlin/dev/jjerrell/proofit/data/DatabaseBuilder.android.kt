@@ -1,4 +1,4 @@
-package dev.jjerrell.proofit.db
+package dev.jjerrell.proofit.data
 
 import android.content.Context
 import androidx.room.Room

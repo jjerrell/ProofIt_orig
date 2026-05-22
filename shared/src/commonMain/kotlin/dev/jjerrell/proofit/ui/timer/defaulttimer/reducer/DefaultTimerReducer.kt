@@ -1,7 +1,7 @@
-package dev.jjerrell.proofit.timer.defaulttimer.reducer
+package dev.jjerrell.proofit.ui.timer.defaulttimer.reducer
 
-import dev.jjerrell.proofit.timer.defaulttimer.intent.DefaultTimerIntent
-import dev.jjerrell.proofit.timer.defaulttimer.state.DefaultTimerState
+import dev.jjerrell.proofit.ui.timer.defaulttimer.intent.DefaultTimerIntent
+import dev.jjerrell.proofit.ui.timer.defaulttimer.state.DefaultTimerState
 
 fun defaultTimerReducer(state: DefaultTimerState, intent: DefaultTimerIntent): DefaultTimerState =
     when (intent) {

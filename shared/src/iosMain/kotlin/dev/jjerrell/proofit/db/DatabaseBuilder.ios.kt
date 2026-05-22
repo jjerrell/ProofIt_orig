@@ -2,6 +2,7 @@ package dev.jjerrell.proofit.db
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import dev.jjerrell.proofit.data.AppDatabase
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager

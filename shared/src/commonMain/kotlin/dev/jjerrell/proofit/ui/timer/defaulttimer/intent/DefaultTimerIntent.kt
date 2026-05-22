@@ -1,4 +1,4 @@
-package dev.jjerrell.proofit.timer.defaulttimer.intent
+package dev.jjerrell.proofit.ui.timer.defaulttimer.intent
 
 sealed class DefaultTimerIntent {
     data object Start : DefaultTimerIntent()

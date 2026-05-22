@@ -1,4 +1,4 @@
-package dev.jjerrell.proofit.timer.defaulttimer.state
+package dev.jjerrell.proofit.ui.timer.defaulttimer.state
 
 data class DefaultTimerState(
     val id: Long = 0,

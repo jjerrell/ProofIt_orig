@@ -1,4 +1,4 @@
-package dev.jjerrell.proofit.db
+package dev.jjerrell.proofit.data
 
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
